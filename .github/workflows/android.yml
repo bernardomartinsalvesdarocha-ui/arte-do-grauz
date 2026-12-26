@@ -18,14 +18,42 @@ jobs:
       - name: Preparar projeto
         run: |
           unzip ARTE_DO_GRAU_BETA_0_2.zip -d source
-          export PROJECT_DIR=source/ARTE_DO_GRAU_BETA_0_2
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          sed -i 's/func _button(parent:Control/func _button(parent:Node/' "$PROJECT_DIR/scripts/main.gd"
+          echo "PROJECT_DIR=source/ARTE_DO_GRAU_BETA_0_2" >> $GITHUB_ENV
+          sed -i 's/func _button(parent:Control/func _button(parent:Node/' source/ARTE_DO_GRAU_BETA_0_2/scripts/main.gd
+
+      - name: Criar preset Android
+        run: |
+          cd source/ARTE_DO_GRAU_BETA_0_2
+          cat > export_presets.cfg <<'EOF'
+          [preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/ARTE_DO_GRAU.apk"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.0.options]
+          custom_template/debug=""
+          custom_template/release=""
+          gradle_build/use_gradle_build=false
+          architectures/armeabi-v7a=false
+          architectures/arm64-v8a=true
+          package/unique_name="com.blink.artedograu"
+          package/name="ARTE DO GRAU"
+          version/code=1
+          version/name="0.2"
+          EOF
 
       - name: Configurar Android
         run: |
-          export ANDROID_HOME=${ANDROID_HOME:-/opt/android-sdk}
-          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
           yes | sdkmanager --licenses || true
           sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
 
